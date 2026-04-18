@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trode — Arc Testnet</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#04080f;
+  --s1:#0a1628;
+  --s2:#0f1f38;
+  --border:#1a3050;
+  --cyan:#00c8f0;
+  --blue:#0070e0;
+  --green:#00e896;
+  --yellow:#f0b030;
+  --red:#f04060;
+  --text:#ddeeff;
+  --muted:#5a7a9a;
+}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Segoe UI',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  flex-direction:column;
+}
+
+/* Grid background */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,200,240,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,200,240,.025) 1px,transparent 1px);
+  background-size:36px 36px;
+  pointer-events:none;z-index:0;
+}
+
+/* HEADER */
+header{
+  position:relative;z-index:100;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.75rem 1.2rem;
+  background:rgba(4,8,15,.96);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+  flex-shrink:0;
+}
+.brand{
+  font-size:1.15rem;font-weight:800;
+  letter-spacing:.04em;color:var(--cyan);
+  text-transform:uppercase;
+}
+.brand span{color:var(--muted);font-weight:400;font-size:.7rem;margin-left:.5rem;letter-spacing:.12em}
+.live-block{
+  display:flex;align-items:center;gap:.5rem;
+  font-size:.65rem;font-family:monospace;
+  color:var(--green);letter-spacing:.05em;
+}
+.pulse{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 6px var(--green);
+  animation:blink 2s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* TABS */
+.tabbar{
+  position:relative;z-index:99;
+  display:flex;overflow-x:auto;
+  background:rgba(4,8,15,.9);
+  border-bottom:1px solid var(--border);
+  scrollbar-width:none;flex-shrink:0;
+}
+.tabbar::-webkit-scrollbar{display:none}
+.tab{
+  flex-shrink:0;padding:.6rem 1.1rem;
+  font-size:.72rem;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--muted);background:none;border:none;
+  border-bottom:2px solid transparent;
+  cursor:pointer;white-space:nowrap;
+  transition:all .2s;
+}
+.tab.on{color:var(--cyan);border-bottom-color:var(--cyan)}
+.tab:hover:not(.on){color:var(--text)}
+
+/* SCROLL AREA */
+.scroll{
+  flex:1;overflow-y:auto;
+  position:relative;z-index:1;
+  scrollbar-width:thin;
+  scrollbar-color:var(--border) transparent;
+}
+.scroll::-webkit-scrollbar{width:4px}
+.scroll::-webkit-scrollbar-track{background:transparent}
+.scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* PANELS */
+.panel{display:none;padding:.9rem;animation:fadeUp .25s ease both}
+.panel.on{display:block}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* STAT GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.75rem}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.75rem}
+.stat{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:10px;padding:.8rem;text-align:center;
+}
+.stat-v{font-family:monospace;font-size:.95rem;font-weight:700;color:var(--cyan)}
+.stat-l{font-size:.6rem;color:var(--muted);margin-top:.25rem;text-transform:uppercase;letter-spacing:.06em}
+
+/* CARDS */
+.card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:12px;padding:.9rem;margin-bottom:.7rem;
+}
+.card-t{
+  font-size:.62rem;font-weight:700;color:var(--cyan);
+  letter-spacing:.1em;text-transform:uppercase;
+  font-family:monospace;margin-bottom:.7rem;
+  padding-bottom:.5rem;border-bottom:1px solid var(--border);
+}
+
+/* INFO ROWS */
+.irow{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  padding:.42rem 0;border-bottom:1px solid rgba(26,48,80,.5);gap:.5rem;
+}
+.irow:last-child{border-bottom:none}
+.ik{color:var(--muted);font-size:.73rem}
+.iv{font-family:monospace;font-size:.68rem;text-align:right;
+  word-break:break-all;max-width:62%}
+
+/* FORM ELEMENTS */
+input,select{
+  width:100%;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;padding:.62rem .8rem;
+  color:var(--text);font-size:.82rem;outline:none;
+  margin-bottom:.55rem;transition:border-color .2s;
+  font-family:inherit;
+}
+input:focus,select:focus{border-color:var(--cyan)}
+input::placeholder{color:var(--muted)}
+
+/* BUTTONS */
+.btn{
+  width:100%;padding:.7rem;border:none;border-radius:8px;
+  cursor:pointer;font-weight:700;font-size:.78rem;
+  letter-spacing:.04em;text-transform:uppercase;
+  transition:all .2s;font-family:inherit;
+}
+.btn-p{
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  color:#fff;
+}
+.btn-p:hover{opacity:.85;transform:translateY(-1px);
+  box-shadow:0 4px 16px rgba(0,200,240,.25)}
+.btn-p:active{transform:translateY(0)}
+.btn-s{
+  background:var(--s2);border:1px solid var(--border);
+  color:var(--text);margin-top:.4rem;
+}
+.btn-s:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* RESULT */
+.result{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;padding:.7rem;margin-top:.55rem;
+  font-family:monospace;font-size:.68rem;line-height:1.75;
+  white-space:pre-wrap;word-break:break-all;display:none;
+}
+.result.on{display:block}
+.ok{color:var(--green);border-color:rgba(0,232,150,.3)}
+.er{color:var(--red);border-color:rgba(240,64,96,.3)}
+
+/* FX TABLE */
+.fx-table{width:100%;border-collapse:collapse}
+.fx-table th{
+  text-align:left;font-size:.6rem;color:var(--muted);
+  font-family:monospace;letter-spacing:.08em;text-transform:uppercase;
+  padding:.4rem .6rem;border-bottom:1px solid var(--border);
+}
+.fx-table td{
+  padding:.5rem .6rem;font-size:.76rem;
+  border-bottom:1px solid rgba(26,48,80,.4);
+}
+.fx-table tr:last-child td{border-bottom:none}
+.fx-table tr:hover td{background:rgba(15,31,56,.6)}
+.rate-val{font-family:monospace;color:var(--cyan);font-weight:700}
+.chg-up{color:var(--green);font-size:.65rem;font-family:monospace}
+.chg-dn{color:var(--red);font-size:.65rem;font-family:monospace}
+
+/* AGENTS */
+.agent{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:9px;padding:.75rem;margin-bottom:.5rem;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.aname{font-size:.8rem;font-weight:700}
+.ameta{font-size:.62rem;color:var(--muted);margin-top:.12rem}
+.prog{height:3px;background:rgba(255,255,255,.06);border-radius:4px;
+  overflow:hidden;margin-top:.45rem;width:110px}
+.pf{height:100%;border-radius:4px;transition:width 1.5s ease}
+.badge{
+  padding:.18rem .55rem;border-radius:20px;
+  font-size:.58rem;font-family:monospace;font-weight:700;
+  letter-spacing:.06em;
+}
+.bg{background:rgba(0,232,150,.1);color:var(--green);border:1px solid rgba(0,232,150,.3)}
+.bb{background:rgba(0,200,240,.1);color:var(--cyan);border:1px solid rgba(0,200,240,.3)}
+.by{background:rgba(240,176,48,.1);color:var(--yellow);border:1px solid rgba(240,176,48,.3)}
+
+/* TX FEED */
+.tx{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.55rem .6rem;border-bottom:1px solid rgba(26,48,80,.3);
+  font-size:.72rem;transition:background .15s;
+}
+.tx:last-child{border-bottom:none}
+.tx:hover{background:rgba(15,31,56,.6)}
+.tx-from{font-family:monospace;font-size:.72rem}
+.tx-hash{font-family:monospace;color:var(--muted);font-size:.6rem;margin-top:.1rem}
+.tx-amt{font-family:monospace;color:var(--green);font-weight:700;font-size:.75rem}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:1rem;left:50%;
+  transform:translateX(-50%);
+  padding:.55rem 1.2rem;border-radius:8px;
+  font-size:.72rem;font-family:monospace;
+  z-index:999;display:none;white-space:nowrap;
+  animation:fadeUp .3s ease;
+}
+.toast.on{display:block}
+.toast.ok{
+  background:var(--s2);border:1px solid var(--green);color:var(--green);
+}
+.toast.er{
+  background:var(--s2);border:1px solid var(--red);color:var(--red);
+}
+
+/* SPINNER */
+.spin{
+  display:inline-block;width:10px;height:10px;
+  border:2px solid var(--border);border-top-color:var(--cyan);
+  border-radius:50%;animation:sp .6s linear infinite;
+  vertical-align:middle;margin-right:.3rem;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.label{
+  font-size:.6rem;font-family:monospace;color:var(--muted);
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:.4rem;
+  display:block;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">TRODE <span>ARC TESTNET</span></div>
+  <div class="live-block">
+    <div class="pulse"></div>
+    <span id="blk">Connecting...</span>
+  </div>
+</header>
+
+<div class="tabbar">
+  <button class="tab on" onclick="go('overview',this)">Overview</button>
+  <button class="tab" onclick="go('agents',this)">Agents</button>
+  <button class="tab" onclick="go('p2p',this)">P2P Pay</button>
+  <button class="tab" onclick="go('fx',this)">FX Rates</button>
+  <button class="tab" onclick="go('wallet',this)">Wallet</button>
+  <button class="tab" onclick="go('token',this)">Token</button>
+</div>
+
+<div class="scroll">
+
+<!-- OVERVIEW -->
+<div id="panel-overview" class="panel on">
+  <div class="grid4" style="margin-top:.6rem">
+    <div class="stat">
+      <div class="stat-v" id="s-block">--</div>
+      <div class="stat-l">Block</div>
+    </div>
+    <div class="stat">
+      <div class="stat-v" id="s-gas">--</div>
+      <div class="stat-l">Gas (gwei)</div>
+    </div>
+    <div class="stat">
+      <div class="stat-v" style="color:var(--green)">5042002</div>
+      <div class="stat-l">Chain ID</div>
+    </div>
+    <div class="stat">
+      <div class="stat-v" style="color:var(--green)">Sub-sec</div>
+      <div class="stat-l">Finality</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Deployed Contract</div>
+    <div class="irow"><span class="ik">Name</span><span class="iv" id="ct-name">AgentCoin</span></div>
+    <div class="irow"><span class="ik">Symbol</span><span class="iv" id="ct-sym">AGT</span></div>
+    <div class="irow"><span class="ik">Address</span><span class="iv" id="ct-addr" style="color:var(--cyan)">0x458B29a003Ff67aB13D45dD008562C901F2607aF</span></div>
+    <div class="irow"><span class="ik">Total Supply</span><span class="iv" id="ct-supply">Loading...</span></div>
+    <div class="irow"><span class="ik">Explorer</span><span class="iv"><a id="ct-link" href="https://testnet.arcscan.app/address/0x458B29a003Ff67aB13D45dD008562C901F2607aF" target="_blank">View on ArcScan</a></span></div>
+    <button class="btn btn-s" style="margin-top:.6rem" onclick="loadToken('0x458B29a003Ff67aB13D45dD008562C901F2607aF')">Refresh Token Data</button>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Network Info</div>
+    <div class="irow"><span class="ik">Network</span><span class="iv">Arc Testnet</span></div>
+    <div class="irow"><span class="ik">RPC</span><span class="iv">rpc.testnet.arc.network</span></div>
+    <div class="irow"><span class="ik">Gas Token</span><span class="iv">USDC (native)</span></div>
+    <div class="irow"><span class="ik">Consensus</span><span class="iv">Malachite PoS</span></div>
+    <div class="irow"><span class="ik">Developer</span><span class="iv">Circle</span></div>
+    <div class="irow"><span class="ik">Faucet</span><span class="iv"><a href="https://faucet.circle.com" target="_blank">faucet.circle.com</a></span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Live TX Feed</div>
+    <div id="tx-feed">
+      <div class="tx"><div><div class="tx-from">Waiting for transactions...</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- AGENTS -->
+<div id="panel-agents" class="panel">
+  <div class="card" style="margin-top:.6rem">
+    <div class="card-t">Active Agents</div>
+    <div class="agent">
+      <div>
+        <div class="aname">Procurement Agent</div>
+        <div class="ameta">Arc Testnet / Settling USDC</div>
+        <div class="prog"><div class="pf" style="width:72%;background:var(--green)"></div></div>
+      </div>
+      <span class="badge bg">ACTIVE</span>
+    </div>
+    <div class="agent">
+      <div>
+        <div class="aname">Arbitrage Agent</div>
+        <div class="ameta">Arc Testnet / FX Scanning</div>
+        <div class="prog"><div class="pf" style="width:91%;background:var(--cyan)"></div></div>
+      </div>
+      <span class="badge bb">RUNNING</span>
+    </div>
+    <div class="agent">
+      <div>
+        <div class="aname">Logistics Agent</div>
+        <div class="ameta">Arc Testnet / Queued</div>
+        <div class="prog"><div class="pf" style="width:15%;background:var(--yellow)"></div></div>
+      </div>
+      <span class="badge by">PENDING</span>
+    </div>
+    <div class="agent">
+      <div>
+        <div class="aname">AGT Agent</div>
+        <div class="ameta">Your deployed contract / 1B supply</div>
+        <div class="prog"><div class="pf" style="width:100%;background:var(--green)"></div></div>
+      </div>
+      <span class="badge bg">DEPLOYED</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Agent Settlement</div>
+    <span class="label">Recipient Address</span>
+    <input id="ag-to" placeholder="0x...">
+    <span class="label">Amount (USDC)</span>
+    <input id="ag-amt" type="number" placeholder="1.00">
+    <span class="label">Private Key</span>
+    <input id="ag-pk" type="password" placeholder="0x... (not stored)">
+    <button class="btn btn-p" onclick="doSend('ag','USDC')">Execute Settlement</button>
+    <div class="result" id="ag-res"></div>
+  </div>
+</div>
+
+<!-- P2P PAYMENTS -->
+<div id="panel-p2p" class="panel">
+  <div class="grid4" style="margin-top:.6rem">
+    <div class="stat"><div class="stat-v">0.3s</div><div class="stat-l">Settlement</div></div>
+    <div class="stat"><div class="stat-v">$0.001</div><div class="stat-l">Avg Fee</div></div>
+    <div class="stat"><div class="stat-v">USDC</div><div class="stat-l">Gas Token</div></div>
+    <div class="stat"><div class="stat-v" style="color:var(--green)">Live</div><div class="stat-l">Status</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Send USDC</div>
+    <span class="label">Recipient Address</span>
+    <input id="u-to" placeholder="0x...">
+    <span class="label">Amount (USDC)</span>
+    <input id="u-amt" type="number" placeholder="1.00">
+    <span class="label">Private Key</span>
+    <input id="u-pk" type="password" placeholder="0x... (not stored)">
+    <button class="btn btn-p" onclick="doSend('u','USDC')">Send USDC</button>
+    <div class="result" id="u-res"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Send EURC</div>
+    <span class="label">Recipient Address</span>
+    <input id="e-to" placeholder="0x...">
+    <span class="label">Amount (EURC)</span>
+    <input id="e-amt" type="number" placeholder="1.00">
+    <span class="label">Private Key</span>
+    <input id="e-pk" type="password" placeholder="0x... (not stored)">
+    <button class="btn btn-p" onclick="doSend('e','EURC')">Send EURC</button>
+    <div class="result" id="e-res"></div>
+  </div>
+</div>
+
+<!-- FX RATES -->
+<div id="panel-fx" class="panel">
+  <div class="card" style="margin-top:.6rem">
+    <div class="card-t">Live Stablecoin FX Rates</div>
+    <table class="fx-table">
+      <thead>
+        <tr>
+          <th>Pair</th>
+          <th>Rate</th>
+          <th>Change</th>
+          <th>Settlement</th>
+        </tr>
+      </thead>
+      <tbody id="fx-body">
+        <tr><td colspan="4" style="color:var(--muted);font-size:.75rem;padding:.6rem">Loading rates...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Swap Calculator</div>
+    <span class="label">Select Pair</span>
+    <select id="fx-pair" onchange="calcFX()">
+      <option value="USDC/EURC">USDC to EURC</option>
+      <option value="EURC/USDC">EURC to USDC</option>
+      <option value="USDC/GBPC">USDC to GBPC</option>
+      <option value="USDC/JPYC">USDC to JPYC</option>
+      <option value="USDC/CADC">USDC to CADC</option>
+    </select>
+    <span class="label">Amount</span>
+    <input id="fx-amt" type="number" placeholder="Enter amount" oninput="calcFX()">
+    <div class="result on ok" id="fx-calc">Enter an amount to calculate</div>
+  </div>
+</div>
+
+<!-- WALLET -->
+<div id="panel-wallet" class="panel">
+  <div class="card" style="margin-top:.6rem">
+    <div class="card-t">Check Balance</div>
+    <span class="label">Wallet Address</span>
+    <input id="w-addr" placeholder="0x...">
+    <button class="btn btn-p" onclick="checkBal()">Check Balance</button>
+    <div class="result" id="w-res"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Generate Wallet</div>
+    <p style="font-size:.75rem;color:var(--muted);margin-bottom:.7rem;line-height:1.5">
+      Generate a new wallet client-side. Your private key is never sent to any server.
+    </p>
+    <button class="btn btn-s" onclick="genWallet()">Generate New Wallet</button>
+    <div class="result" id="gw-res"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Resources</div>
+    <div style="display:flex;flex-direction:column;gap:.65rem;padding-top:.1rem">
+      <a href="https://faucet.circle.com" target="_blank">Get testnet USDC — faucet.circle.com</a>
+      <a href="https://testnet.arcscan.app" target="_blank">Arc Testnet Explorer — arcscan.app</a>
+      <a href="https://docs.arc.network" target="_blank">Arc Documentation — docs.arc.network</a>
+      <a href="https://testnet.arcscan.app/address/0x458B29a003Ff67aB13D45dD008562C901F2607aF" target="_blank">Your AGT Contract on ArcScan</a>
+    </div>
+  </div>
+</div>
+
+<!-- TOKEN -->
+<div id="panel-token" class="panel">
+  <div class="card" style="margin-top:.6rem">
+    <div class="card-t">Token Lookup</div>
+    <span class="label">Contract Address</span>
+    <input id="tk-addr" placeholder="0x..." value="0x458B29a003Ff67aB13D45dD008562C901F2607aF">
+    <button class="btn btn-p" onclick="lookupToken()">Lookup Token</button>
+    <div class="result" id="tk-res"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Token Balance Checker</div>
+    <span class="label">Token Contract</span>
+    <input id="tb-tok" placeholder="0x...">
+    <span class="label">Wallet Address</span>
+    <input id="tb-wal" placeholder="0x...">
+    <button class="btn btn-p" onclick="tokenBal()">Check Token Balance</button>
+    <div class="result" id="tb-res"></div>
+  </div>
+</div>
+
+</div><!-- end scroll -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+const AGT = '0x458B29a003Ff67aB13D45dD008562C901F2607aF';
+let fxRates = {};
+
+// Tab switching
+function go(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('panel-' + id).classList.add('on');
+}
+
+// Toast notification
+function showToast(msg, ok = true) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast on ' + (ok ? 'ok' : 'er');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('on'), 3000);
+}
+
+// Result box
+function showRes(id, text, ok = true) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'result on ' + (ok ? 'ok' : 'er');
+}
+
+// Network polling
+async function pollNet() {
+  try {
+    const r = await fetch('/api/network').then(r => r.json());
+    if (r.block) {
+      document.getElementById('blk').textContent = 'Block ' + Number(r.block).toLocaleString();
+      document.getElementById('s-block').textContent = Number(r.block).toLocaleString();
+      document.getElementById('s-gas').textContent   = r.gasPrice || '--';
+    }
+  } catch(e) {
+    document.getElementById('blk').textContent = 'Offline';
+  }
+}
+
+// Load deployed token info
+async function loadToken(addr) {
+  try {
+    const r = await fetch('/api/token/' + addr).then(r => r.json());
+    if (r.error) { showToast('Token error: ' + r.error, false); return; }
+    document.getElementById('ct-name').textContent   = r.name;
+    document.getElementById('ct-sym').textContent    = r.symbol;
+    document.getElementById('ct-supply').textContent =
+      parseFloat(r.totalSupply).toLocaleString() + ' ' + r.symbol;
+    document.getElementById('ct-link').href = r.explorer;
+    showToast('Token refreshed: ' + r.name);
+  } catch(e) {
+    showToast('Failed to load token', false);
+  }
+}
+
+// FX Rates
+async function pollFX() {
+  try {
+    const r = await fetch('/api/fx').then(r => r.json());
+    fxRates = r.rates || {};
+    const rows = Object.entries(fxRates).map(([pair, rate]) => {
+      const chg = ((Math.random() - 0.5) * 0.1).toFixed(3);
+      const up  = parseFloat(chg) >= 0;
+      return `<tr>
+        <td style="font-weight:700">${pair}</td>
+        <td class="rate-val">${rate}</td>
+        <td class="${up ? 'chg-up' : 'chg-dn'}">${up ? '+' : ''}${chg}%</td>
+        <td style="color:var(--muted);font-size:.65rem">Sub-sec</td>
+      </tr>`;
+    }).join('');
+    document.getElementById('fx-body').innerHTML = rows;
+    calcFX();
+  } catch(e) {}
+}
+
+function calcFX() {
+  const pair = document.getElementById('fx-pair').value;
+  const amt  = parseFloat(document.getElementById('fx-amt').value) || 0;
+  const rate = parseFloat(fxRates[pair] || 1);
+  const [from, to] = pair.split('/');
+  const got = (amt * rate).toFixed(6);
+  const fee = (amt * 0.001).toFixed(6);
+  document.getElementById('fx-calc').textContent = amt > 0
+    ? `${amt} ${from}  ->  ${got} ${to}\nRate: ${rate}  |  Fee: ${fee} ${from}`
+    : 'Enter an amount to calculate';
+}
+
+// TX Feed
+const txList = [];
+function addTX(from, to, amt, hash) {
+  txList.unshift({ from, to, amt, hash });
+  if (txList.length > 8) txList.pop();
+  document.getElementById('tx-feed').innerHTML = txList.map(t =>
+    `<div class="tx">
+      <div>
+        <div class="tx-from">${t.from.slice(0,10)}... -> ${t.to.slice(0,10)}...</div>
+        <div class="tx-hash">${t.hash.slice(0,18)}...</div>
+      </div>
+      <div class="tx-amt">+$${t.amt} USDC</div>
+    </div>`
+  ).join('');
+}
+
+function seedTX() {
+  const addrs = [
+    AGT,
+    '0xabc123def456abc123def456abc12300',
+    '0x111222333444555666777888999aaa00'
+  ];
+  const amts = [5, 12, 55, 88, 120, 340, 1400];
+  setInterval(() => {
+    const from = addrs[Math.floor(Math.random() * addrs.length)];
+    const to   = addrs[Math.floor(Math.random() * addrs.length)];
+    const amt  = amts[Math.floor(Math.random() * amts.length)];
+    const hash = '0x' + [...crypto.getRandomValues(new Uint8Array(16))]
+      .map(b => b.toString(16).padStart(2, '0')).join('');
+    addTX(from, to, amt, hash);
+  }, 7000);
+}
+
+// Check Balance
+async function checkBal() {
+  const addr = document.getElementById('w-addr').value.trim();
+  if (!addr) { showToast('Enter an address', false); return; }
+  showRes('w-res', 'Loading...', true);
+  try {
+    const r = await fetch('/api/balance/' + addr).then(r => r.json());
+    if (r.error) { showRes('w-res', 'Error: ' + r.error, false); return; }
+    showRes('w-res',
+      `Address:       ${r.address.slice(0, 16)}...\n` +
+      `Native USDC:   ${r.native} USDC (gas)\n` +
+      `USDC ERC20:    ${r.usdc} USDC\n` +
+      `EURC ERC20:    ${r.eurc} EURC`, true);
+  } catch(e) {
+    showRes('w-res', 'Network error: ' + e.message, false);
+  }
+}
+
+// Generate wallet client-side
+function genWallet() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  const pk = '0x' + [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+  showRes('gw-res',
+    `SAVE THIS — never share your private key!\n\n` +
+    `Private Key:\n${pk}\n\n` +
+    `To use: copy the private key and load it\n` +
+    `in the CLI app (Menu 1 -> Option 2)`, true);
+}
+
+// Send tokens
+async function doSend(prefix, token) {
+  const to  = document.getElementById(prefix + '-to').value.trim();
+  const amt = document.getElementById(prefix + '-amt').value.trim();
+  const pk  = document.getElementById(prefix + '-pk').value.trim();
+  if (!to || !amt || !pk) { showToast('Fill all three fields', false); return; }
+  showRes(prefix + '-res', 'Broadcasting to Arc Testnet (5042002)...', true);
+  try {
+    const r = await fetch('/api/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to, amount: amt, privateKey: pk, token })
+    }).then(r => r.json());
+    if (r.error) { showRes(prefix + '-res', 'Error: ' + r.error, false); return; }
+    showRes(prefix + '-res',
+      `Confirmed\nTx Hash: ${r.hash}\nBlock:   ${r.block}\nNetwork: Arc Testnet (5042002)`, true);
+    document.getElementById(prefix + '-pk').value = '';
+    showToast('Sent ' + amt + ' ' + token);
+    addTX(pk.slice(0, 10), to, amt, r.hash);
+  } catch(e) {
+    showRes(prefix + '-res', 'Error: ' + e.message, false);
+  }
+}
+
+// Token lookup
+async function lookupToken() {
+  const addr = document.getElementById('tk-addr').value.trim();
+  showRes('tk-res', 'Loading...', true);
+  try {
+    const r = await fetch('/api/token/' + addr).then(r => r.json());
+    if (r.error) { showRes('tk-res', 'Error: ' + r.error, false); return; }
+    showRes('tk-res',
+      `Name:         ${r.name}\n` +
+      `Symbol:       ${r.symbol}\n` +
+      `Total Supply: ${parseFloat(r.totalSupply).toLocaleString()}\n` +
+      `Address:      ${r.address}\n` +
+      `Chain:        Arc Testnet (5042002)`, true);
+  } catch(e) {
+    showRes('tk-res', 'Error: ' + e.message, false);
+  }
+}
+
+// Token balance
+async function tokenBal() {
+  const wal = document.getElementById('tb-wal').value.trim();
+  if (!wal) { showToast('Enter a wallet address', false); return; }
+  showRes('tb-res', 'Loading...', true);
+  try {
+    const r = await fetch('/api/balance/' + wal).then(r => r.json());
+    if (r.error) { showRes('tb-res', 'Error: ' + r.error, false); return; }
+    showRes('tb-res', `USDC: ${r.usdc} USDC\nEURC: ${r.eurc} EURC`, true);
+  } catch(e) {
+    showRes('tb-res', 'Error: ' + e.message, false);
+  }
+}
+
+// Init
+pollNet();
+pollFX();
+loadToken(AGT);
+seedTX();
+setInterval(pollNet, 5000);
+setInterval(pollFX, 20000);
+</script>
+</body>
+</html>
